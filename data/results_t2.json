@@ -1,0 +1,316 @@
+{
+  "t2a_constants_arb": {
+    "c_phi_at_half": {
+      "hi": "0.594885082800512587394603",
+      "lo": "0.594885082800512587394603",
+      "mid": "0.594885082800512587394603",
+      "rad": "8.467e-81"
+    },
+    "contraction_max": {
+      "hi": "0.375",
+      "lo": "0.375",
+      "mid": "0.375",
+      "rad": "0.000e+00"
+    },
+    "delta_0_formula": "gamma^2 / (48 * L)",
+    "inv_16": {
+      "hi": "0.0625",
+      "lo": "0.0625",
+      "mid": "0.0625",
+      "rad": "0.000e+00"
+    },
+    "inv_2pi": {
+      "hi": "0.159154943091895335768884",
+      "lo": "0.159154943091895335768884",
+      "mid": "0.159154943091895335768884",
+      "rad": "3.704e-82"
+    },
+    "phi_dev_max": {
+      "hi": "0.297442541400256293697302",
+      "lo": "0.297442541400256293697302",
+      "mid": "0.297442541400256293697302",
+      "rad": "4.233e-81"
+    },
+    "phi_series_5": "-x**5/720 + x**4/120 - x**3/24 + x**2/6 - x/2 + 1",
+    "psi_coeff_on_norm_Z": {
+      "hi": "1.69348449872318984756802",
+      "lo": "1.69348449872318984756802",
+      "mid": "1.69348449872318984756802",
+      "rad": "3.642e-80"
+    },
+    "psi_series_5": "-x**4/720 + x**2/12 + x/2 + 1",
+    "r_0_formula": "2 * ||Y||_op / gamma",
+    "rounding_bits_formula": "ceil(log2(K * L / eps))",
+    "total_pulses_formula": "2 * L * K"
+  },
+  "t2b_spin2n_witness": [
+    {
+      "cert_K_for_all_Spin2n": 1810,
+      "cert_T_upper": {
+        "hi": "17134.264775659244",
+        "lo": "17134.264775659244",
+        "mid": "17134.264775659244",
+        "rad": "1.072e-76"
+      },
+      "cert_bits_per_pulse_eps1e12": 54,
+      "cert_delta0": {
+        "hi": "0.00347222222222222222",
+        "lo": "0.00347222222222222222",
+        "mid": "0.00347222222222222222",
+        "rad": "4.118e-84"
+      },
+      "cert_total_bits_eps1e12": 1259760,
+      "cert_total_pulses": 21720,
+      "cond_J": "1.000000000000001",
+      "dim_so2n": 6,
+      "gram_max_err": "2.220e-16",
+      "hilbert_dim": 4,
+      "kappa_norm_witness": "1.414213562373095",
+      "m_majorana": 4,
+      "n": 2,
+      "newton_big_K": 15,
+      "newton_big_err_op": "1.608e-14",
+      "newton_big_step_iters": 15,
+      "newton_big_target_op_norm": 1.5,
+      "newton_single_err_op": "9.670e-16",
+      "newton_single_iters": 11,
+      "sv_max": "1.000000000000000",
+      "sv_min": "1.000000000000000"
+    },
+    {
+      "cert_K_for_all_Spin2n": 6786,
+      "cert_T_upper": {
+        "hi": "160174.108104452527",
+        "lo": "160174.108104452527",
+        "mid": "160174.108104452527",
+        "rad": "8.420e-76"
+      },
+      "cert_bits_per_pulse_eps1e12": 57,
+      "cert_delta0": {
+        "hi": "0.00138888888888888889",
+        "lo": "0.00138888888888888889",
+        "mid": "0.00138888888888888889",
+        "rad": "2.059e-84"
+      },
+      "cert_total_bits_eps1e12": 12621960,
+      "cert_total_pulses": 203580,
+      "cond_J": "1.000000000000001",
+      "dim_so2n": 15,
+      "gram_max_err": "1.110e-15",
+      "hilbert_dim": 8,
+      "kappa_norm_witness": "1.732050807568877",
+      "m_majorana": 6,
+      "n": 3,
+      "newton_big_K": 15,
+      "newton_big_err_op": "1.859e-14",
+      "newton_big_step_iters": 14,
+      "newton_big_target_op_norm": 1.5,
+      "newton_single_err_op": "3.326e-15",
+      "newton_single_iters": 10,
+      "sv_max": "1.000000000000000",
+      "sv_min": "0.999999999999999"
+    },
+    {
+      "cert_K_for_all_Spin2n": 16890,
+      "cert_T_upper": {
+        "hi": "743564.748867842509",
+        "lo": "743564.748867842509",
+        "mid": "743564.748867842509",
+        "rad": "3.884e-75"
+      },
+      "cert_bits_per_pulse_eps1e12": 59,
+      "cert_delta0": {
+        "hi": "0.000744047619047619048",
+        "lo": "0.000744047619047619048",
+        "mid": "0.000744047619047619048",
+        "rad": "1.030e-84"
+      },
+      "cert_total_bits_eps1e12": 60533760,
+      "cert_total_pulses": 945840,
+      "cond_J": "1.000000000000001",
+      "dim_so2n": 28,
+      "gram_max_err": "9.992e-16",
+      "hilbert_dim": 16,
+      "kappa_norm_witness": "2.000000000000000",
+      "m_majorana": 8,
+      "n": 4,
+      "newton_big_K": 15,
+      "newton_big_err_op": "1.926e-14",
+      "newton_big_step_iters": 13,
+      "newton_big_target_op_norm": 1.5,
+      "newton_single_err_op": "1.051e-15",
+      "newton_single_iters": 10,
+      "sv_max": "1.000000000000000",
+      "sv_min": "0.999999999999999"
+    }
+  ],
+  "t2c_dft_frame_analytic": [
+    {
+      "JJt_max_err": "2.220e-16",
+      "L_closed_loop": 20,
+      "P_phases": 5,
+      "T0_over_pi": "4.100000",
+      "cert_K_for_all_SU2n": 9651,
+      "cert_delta0": {
+        "hi": "0.000651041666666666667",
+        "lo": "0.000651041666666666667",
+        "mid": "0.000651041666666666667",
+        "rad": "1.030e-84"
+      },
+      "cond_exact": "1.414213562373095",
+      "dim_dla": 6,
+      "n": 2,
+      "sv_max_exact": "1.118033988749895",
+      "sv_min_exact": "0.790569415042095"
+    },
+    {
+      "JJt_max_err": "2.220e-16",
+      "L_closed_loop": 28,
+      "P_phases": 7,
+      "T0_over_pi": "6.321429",
+      "cert_K_for_all_SU2n": 32573,
+      "cert_delta0": {
+        "hi": "0.000289351851851851852",
+        "lo": "0.000289351851851851852",
+        "mid": "0.000289351851851851852",
+        "rad": "5.148e-85"
+      },
+      "cond_exact": "1.414213562373095",
+      "dim_dla": 9,
+      "n": 3,
+      "sv_max_exact": "0.881917103688197",
+      "sv_min_exact": "0.623609564462324"
+    },
+    {
+      "JJt_max_err": "2.220e-16",
+      "L_closed_loop": 36,
+      "P_phases": 9,
+      "T0_over_pi": "8.555556",
+      "cert_K_for_all_SU2n": 77208,
+      "cert_delta0": {
+        "hi": "0.000162760416666666667",
+        "lo": "0.000162760416666666667",
+        "mid": "0.000162760416666666667",
+        "rad": "2.574e-85"
+      },
+      "cond_exact": "1.414213562373095",
+      "dim_dla": 12,
+      "n": 4,
+      "sv_max_exact": "0.750000000000000",
+      "sv_min_exact": "0.530330085889911"
+    },
+    {
+      "JJt_max_err": "4.401e-16",
+      "L_closed_loop": 44,
+      "P_phases": 11,
+      "T0_over_pi": "10.795455",
+      "cert_K_for_all_SU2n": 150797,
+      "cert_delta0": {
+        "hi": "0.000104166666666666667",
+        "lo": "0.000104166666666666667",
+        "mid": "0.000104166666666666667",
+        "rad": "1.287e-85"
+      },
+      "cond_exact": "1.414213562373095",
+      "dim_dla": 15,
+      "n": 5,
+      "sv_max_exact": "0.663324958071080",
+      "sv_min_exact": "0.469041575982343"
+    },
+    {
+      "JJt_max_err": "5.570e-16",
+      "L_closed_loop": 52,
+      "P_phases": 13,
+      "T0_over_pi": "13.038462",
+      "cert_K_for_all_SU2n": 260577,
+      "cert_delta0": {
+        "hi": "0.000072337962962962963",
+        "lo": "0.000072337962962962963",
+        "mid": "0.000072337962962962963",
+        "rad": "1.287e-85"
+      },
+      "cond_exact": "1.414213562373095",
+      "dim_dla": 18,
+      "n": 6,
+      "sv_max_exact": "0.600925212577332",
+      "sv_min_exact": "0.424918292799399"
+    },
+    {
+      "JJt_max_err": "4.324e-16",
+      "L_closed_loop": 68,
+      "P_phases": 17,
+      "T0_over_pi": "17.529412",
+      "cert_K_for_all_SU2n": 617663,
+      "cert_delta0": {
+        "hi": "0.0000406901041666666667",
+        "lo": "0.0000406901041666666667",
+        "mid": "0.0000406901041666666667",
+        "rad": "6.434e-86"
+      },
+      "cond_exact": "1.414213562373095",
+      "dim_dla": 24,
+      "n": 8,
+      "sv_max_exact": "0.515388203202208",
+      "sv_min_exact": "0.364434493427831"
+    }
+  ],
+  "t2c_live_selective_Xn": [
+    {
+      "L_tot": 20,
+      "T0_over_pi": "4.100000000000",
+      "cond_live": "1.414213562373096",
+      "contrast_T1B_min_T_eps0p01": "15.840000",
+      "n": 2,
+      "selective_Xn_K": 12,
+      "selective_Xn_actual_T_used": "313.566758",
+      "selective_Xn_full_op_err": "1.847e-14",
+      "selective_Xn_newton_iters": 13,
+      "selective_Xn_step_err": "1.371e-15",
+      "sv_max_live": "1.118033988749895",
+      "sv_min_live": "0.790569415042095"
+    },
+    {
+      "L_tot": 28,
+      "T0_over_pi": "6.321428571429",
+      "cond_live": "1.414213562373096",
+      "contrast_T1B_min_T_eps0p01": "47.520000",
+      "n": 3,
+      "selective_Xn_K": 12,
+      "selective_Xn_actual_T_used": "483.129729",
+      "selective_Xn_full_op_err": "7.002e-14",
+      "selective_Xn_newton_iters": 13,
+      "selective_Xn_step_err": "5.411e-15",
+      "sv_max_live": "0.881917103688197",
+      "sv_min_live": "0.623609564462323"
+    },
+    {
+      "L_tot": 36,
+      "T0_over_pi": "8.555555555556",
+      "cond_live": "1.414213562373099",
+      "contrast_T1B_min_T_eps0p01": "126.720000",
+      "n": 4,
+      "selective_Xn_K": 12,
+      "selective_Xn_actual_T_used": "653.553777",
+      "selective_Xn_full_op_err": "1.215e-13",
+      "selective_Xn_newton_iters": 13,
+      "selective_Xn_step_err": "7.469e-15",
+      "sv_max_live": "0.750000000000001",
+      "sv_min_live": "0.530330085889910"
+    },
+    {
+      "L_tot": 44,
+      "T0_over_pi": "10.795454545455",
+      "cond_live": "1.414213562373096",
+      "contrast_T1B_min_T_eps0p01": "316.800000",
+      "n": 5,
+      "selective_Xn_K": 12,
+      "selective_Xn_actual_T_used": "824.398366",
+      "selective_Xn_full_op_err": "1.572e-13",
+      "selective_Xn_newton_iters": 13,
+      "selective_Xn_step_err": "8.618e-15",
+      "sv_max_live": "0.663324958071080",
+      "sv_min_live": "0.469041575982342"
+    }
+  ],
+  "theorem": "Theorem 2 (Constructive Banach-Newton synthesis for noncommuting compact DLAs)"
+}

@@ -1,0 +1,172 @@
+{
+  "checked_by_calculation": [
+    {
+      "actual_primary_value": "Title page of arXiv:1304.0819v3 (27 Jan 2014) names author 'Kurt Jacobs' (UMass Boston), Problem 18 on p. 8",
+      "claim_checked": "#3011 attributes Problem 18 in arXiv:1304.0819 to 'Lloyd'",
+      "computed": "Kurt Jacobs",
+      "flag_reason": "Author misattribution in prior community submission #3011; card itself cites arXiv:1304.0819 without naming Lloyd.",
+      "flagged": true,
+      "id": "AUD-01",
+      "source": "arXiv:1304.0819v3 (card source 1) vs GitHub #3011"
+    },
+    {
+      "claim_checked": "Text states K in Fig. 3(b) has 2n(n^2-1)/3 CNOTs ('1320 CNOTs for n=10'); caption gives 80 for n=5",
+      "computed": "K alone: n=5 -> 80, n=10 -> 660; K^dag e^(-iht) K (two copies of K): n=10 -> 1320",
+      "flag_reason": "Factor-of-2 discrepancy: 2n(n^2-1)/3 = 660 at n=10 (matches Fig. 3(b) K alone, 80 at n=5); 1320 = 4n(n^2-1)/3 counts K^dag e^(-iht) K.",
+      "flagged": true,
+      "id": "AUD-02",
+      "ratio_quoted_over_formula": "2.000000",
+      "source": "arXiv:2104.00728v4 (card source 2), p. 4 col 2 & Fig. 3(b)"
+    },
+    {
+      "claim_checked": "Text states Fig. 3(c) circuit simplifies to n(n-1) CNOTs ('180 CNOTs for n=10'); caption gives 20 for n=5",
+      "computed": "K alone: n=5 -> 20, n=10 -> 90; K^dag e^(-iht) K (two copies of K): n=10 -> 180",
+      "flag_reason": "Factor-of-2 discrepancy: n(n-1) = 90 at n=10 (matches Fig. 3(c) K alone, 20 at n=5); 180 = 2n(n-1) counts K^dag e^(-iht) K (matching Fig. 4 Trotter comparison).",
+      "flagged": true,
+      "id": "AUD-03",
+      "ratio_quoted_over_formula": "2.000000",
+      "source": "arXiv:2104.00728v4 (card source 2), p. 4 col 2, Fig. 3(c), Fig. 4 & card settled line"
+    },
+    {
+      "claim_checked": "|k| = n(n-1), |m| = n^2, |h| = n partition g(TFXY) = so(2n)",
+      "computed": "|k| + |m| - n(2n-1) = 0 (exact for all n); e.g. n=10: 90 + 100 = 190 = C(20,2)",
+      "flag_reason": "",
+      "flagged": false,
+      "id": "AUD-04",
+      "source": "arXiv:2104.00728v4 Eq. (10), p. 4"
+    },
+    {
+      "claim_checked": "Fig. 4(b) caption specifies sigma = 4 vs inset panel label sigma = 3",
+      "computed": "caption=4, panel_inset=3, diff=1",
+      "flag_reason": "Visual discrepancy in published arXiv v4 PDF: Fig. 4(b) panel label reads sigma = 3 while its caption states sigma = 4.",
+      "flagged": true,
+      "id": "AUD-05",
+      "source": "arXiv:2104.00728v4 Fig. 4(b), p. 5 (visual PNG inspection)"
+    },
+    {
+      "claim_checked": "Eq. (10) states 'a sufficient condition for overparametrization is that M >= dim(g_S)'",
+      "computed": "Counterexamples at L=N-2: [(4, 'M=18>dim=15', 'rank=4<6'), (6, 'M=60>dim=35', 'rank=8<10'), (8, 'M=126>dim=63', 'rank=12<14')]; general ratio M_desc/M_asc = N-1",
+      "flag_reason": "Refuted by upheld Challenge #10766 (N=4: M=18>15, rank 4<6) and generalized to all N >= 4 by Theorem 3A (ratio M_desc/M_asc = N-1, M_desc = 3(N-1)^2 > N^2-1 for all N >= 3).",
+      "flagged": true,
+      "id": "AUD-06",
+      "source": "arXiv:2109.11676v1 Eq. (10) p. 5 / Nature Comput. Sci. 3, 542-551 (2023) (DOI 10.1038/s43588-023-00467-6)"
+    },
+    {
+      "claim_checked": "BCH speed limit dev(C[T]) <= int dev(H(t)) dt vs Theorem 1B global-phase-free SWAP bound (n=10, eps=0.1)",
+      "computed": "KOM_lb=3.3240, Theorem_1B_SWAP_lb=9216.00, ratio=2772.56x",
+      "flag_reason": "KOM Theorem 1 is norm-based and does not detect exponentially small frequency gaps (SWAP ratio ~2773x at n=10, ~3.91e6x at n=20); Lemma 1.1 supplies the missing commutator-sensitive bound.",
+      "flagged": true,
+      "id": "AUD-07",
+      "source": "arXiv:2411.13155v2 Theorem 1, p. 4 (15 Sep 2026)"
+    },
+    {
+      "claim_checked": "gamma^2/(48*L) with gamma^2=(2n+1)/(2n^2) and L=8n+4 equals 1/(384 n^2)",
+      "computed": "n=4: diff=0.000e+00, value=0.0001627604166666667",
+      "flag_reason": "",
+      "flagged": false,
+      "id": "AUD-08",
+      "source": "Internal cross-check: Theorem 2C exact cancellation"
+    },
+    {
+      "claim_checked": "Sequential asc/desc requires M=(2n-1)^2 > dim(so(2n))=n(2n-1) for all n>=2 (ratio -> 2), vs odd-even M=n(2n-1)",
+      "computed": "ratios(n=2,4,8,16)=[1.5, 1.75, 1.875, 1.9375], lim=2.0, failures=[]",
+      "flag_reason": "",
+      "flagged": false,
+      "id": "AUD-09",
+      "source": "Theorem 3C exact so(2n) redundancy ratio check"
+    },
+    {
+      "claim_checked": "T_lb >= 10^10 at n=20 with ||H1||_op <= 1, M=1, dim(Gbar)=20",
+      "computed": "base=6.216538, T_lb(n=20)=3.4532e+14",
+      "flag_reason": "",
+      "flagged": false,
+      "id": "AUD-10",
+      "source": "Theorem 1C irrational torus packing growth check (n=20, eps=0.25)"
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "id": "MAN-01",
+      "notes": "Read pp. 1-8; Problem 18 (p. 8) defines easy open-loop control as complexity polynomial in log(system size) and asks what objectives/Hamiltonians make it easy and how easy sets depend on Hamiltonians.",
+      "source": "arXiv:1304.0819v3 (Kurt Jacobs, 27 Jan 2014)"
+    },
+    {
+      "id": "MAN-02",
+      "notes": "Read pp. 1-5 and visually inspected rendered PNGs of pp. 3-5 (Figs. 3-4, Eqs. (6)-(11)); constructs fixed-depth Cartan KAK circuits for TFXY/free-fermion models.",
+      "source": "arXiv:2104.00728v4 (K\u00f6kc\u00fc et al., PRL 129, 070501, 2022; DOI 10.1103/PhysRevLett.129.070501)"
+    },
+    {
+      "id": "MAN-03",
+      "notes": "Read Definition 3, Theorem 1 Eq. (9), and Eq. (10) on rendered p. 5 PNG; Eq. (9) bounds QFIM rank by dim(g_S), whereas Eq. (10) infers parameter sufficiency M >= dim(g_S).",
+      "source": "arXiv:2109.11676v1 (Larocca et al., Nature Comput. Sci. 3, 542-551, 2023; DOI 10.1038/s43588-023-00467-6)"
+    },
+    {
+      "id": "MAN-04",
+      "notes": "Read Theorem I.1; classifies 2-local spin DLAs on undirected graphs, showing polynomial-dimension DLAs are restricted to 1D chains (such as so(2n), covered by Theorem 2B).",
+      "source": "arXiv:2409.19797v1 (K\u00f6kc\u00fc, Wiersema, Kemper, Bakalov, 29 Sep 2024)"
+    },
+    {
+      "id": "MAN-05",
+      "notes": "Read abstract and Sec. II C-D on HVA symmetries, QFIM rank saturation, and parameter redundancy in (1+1)d Z2 lattice gauge theory.",
+      "source": "arXiv:2606.05719v1 (Yamanaka et al., 4 Jun 2026)"
+    },
+    {
+      "id": "MAN-06",
+      "notes": "Visually inspected rendered PNGs pp. 1, 3, 4, 5; establishes local VQA orbit-depth bounds O(D_0 dim(g)) and global synthesis on full u(V)/su(V) sectors, distinct from our kappa-free closed-loop Banach-Newton synthesis and parameter-order gap laws.",
+      "source": "arXiv:2610.22689v1 (Boris Tsvelikhovskiy, 15 Oct 2026)"
+    },
+    {
+      "id": "MAN-07",
+      "notes": "Read abstract; formulates quantum advantage as polynomial-in-n minimal control time for QFT and Rydberg MIS without settling DLA-dimension sufficiency or equal-reachable-set rigidity.",
+      "source": "arXiv:2606.13481v4 (Dario Pighin, 2 Jul 2026)"
+    },
+    {
+      "id": "MAN-08",
+      "notes": "Visually inspected rendered p. 1 PNG; studies how connectivity of symmetry-preserving generators controls DLA accessibility in XXZ and Hubbard VQEs.",
+      "source": "arXiv:2610.07173v1 (Sahinur Reja, 5 Oct 2026)"
+    },
+    {
+      "id": "MAN-09",
+      "notes": "Read abstract and structural summary; decides finite-dimensionality vs growth of continuous-variable bosonic DLAs in polynomial time (complementary to our finite-dimensional pulse-length question).",
+      "source": "arXiv:2612.39956v1 (Tim Heib, Robert Zeier, David Edward Bruschi, 23 Dec 2026)"
+    },
+    {
+      "id": "MAN-10",
+      "notes": "Read abstract; Magnus-expansion polynomial optimization for unitary gate synthesis with globality certificates (algorithmic synthesis, distinct from asymptotic pulse-length characterization).",
+      "source": "arXiv:2508.01356v2 (Gaggioli et al., 16 Dec 2025)"
+    },
+    {
+      "id": "MAN-11",
+      "notes": "Read abstract; Lie-algebra-assisted high-order Magnus evaluations for optimal control of drift+control Hamiltonians.",
+      "source": "arXiv:2512.20357v1 (dos Santos & Kokkelmans, 24 Dec 2025)"
+    },
+    {
+      "id": "MAN-12",
+      "notes": "Read GitHub issue #3011 and PCR-3011.json; proved exponential-degree finite-budget barrier reformulation and qutrit SU(3)^{otimes h} equal-reachable-set separations under exponential time cap. Our work does not repeat those results; it resolves the DLA-dimension first step, noncommuting Banach-Newton synthesis, parameter-order gaps, and polynomial-time rigidity.",
+      "source": "OpenRSI Physics Commons #3011 (PCR-3011, Bo Chen, Grade C, accepted 2026-12-19)"
+    },
+    {
+      "id": "MAN-13",
+      "notes": "Read GitHub issue #5515 and PCR-5515.json; classified commuting diagonal tree-projector libraries (2N-1 channels, time cap 4) and bounded active-width compression. Explicitly left noncommuting libraries and the DLA-dimension question open.",
+      "source": "OpenRSI Physics Commons #5515 (PCR-5515, Denis Titov, Grade C, accepted 2026-12-23)"
+    },
+    {
+      "id": "MAN-14",
+      "notes": "Read full challenge issue and maintainer ruling; 2-qubit N=4 counterexample (M=18>15 gives rank 4, M=27 gives rank 6, reversed order gives rank 6 at M=9). Theorem 3 generalizes this to all N (Theta(N) ratio), 2-local TFXY chains (Theta(n)), full so(2n) band law (2x), and arbitrary connected graphs.",
+      "source": "OpenRSI Physics Commons #10766 (challenge-upheld)"
+    }
+  ],
+  "summary": {
+    "checked_by_calculation_count": 10,
+    "flagged_count": 6,
+    "flagged_ids": [
+      "AUD-01",
+      "AUD-02",
+      "AUD-03",
+      "AUD-05",
+      "AUD-06",
+      "AUD-07"
+    ],
+    "manual_reading_only_count": 14
+  }
+}

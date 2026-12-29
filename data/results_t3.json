@@ -1,0 +1,366 @@
+{
+  "t3a_path_graph_exact": [
+    {
+      "K_per_layer": 3,
+      "L_asc": 1,
+      "L_desc": 1,
+      "M_asc": 3,
+      "M_desc": 3,
+      "N": 2,
+      "R_max": 2,
+      "asc_QFIM_is_4I": true,
+      "desc_QFIM_is_4I": true,
+      "desc_sublayer_exact_ranks": [],
+      "dim_suN": 3,
+      "ratio_Mdesc_over_Masc": 1,
+      "ratio_Mdesc_over_dim_suN": "1.000000"
+    },
+    {
+      "K_per_layer": 6,
+      "L_asc": 1,
+      "L_desc": 2,
+      "M_asc": 6,
+      "M_desc": 12,
+      "N": 3,
+      "R_max": 4,
+      "asc_QFIM_is_4I": true,
+      "desc_QFIM_is_4I": true,
+      "desc_sublayer_exact_ranks": [
+        2
+      ],
+      "dim_suN": 8,
+      "ratio_Mdesc_over_Masc": 2,
+      "ratio_Mdesc_over_dim_suN": "1.500000"
+    },
+    {
+      "K_per_layer": 9,
+      "L_asc": 1,
+      "L_desc": 3,
+      "M_asc": 9,
+      "M_desc": 27,
+      "N": 4,
+      "R_max": 6,
+      "asc_QFIM_is_4I": true,
+      "desc_QFIM_is_4I": true,
+      "desc_sublayer_exact_ranks": [
+        2,
+        4
+      ],
+      "dim_suN": 15,
+      "ratio_Mdesc_over_Masc": 3,
+      "ratio_Mdesc_over_dim_suN": "1.800000"
+    },
+    {
+      "K_per_layer": 12,
+      "L_asc": 1,
+      "L_desc": 4,
+      "M_asc": 12,
+      "M_desc": 48,
+      "N": 5,
+      "R_max": 8,
+      "asc_QFIM_is_4I": true,
+      "desc_QFIM_is_4I": true,
+      "desc_sublayer_exact_ranks": [
+        2,
+        4,
+        6
+      ],
+      "dim_suN": 24,
+      "ratio_Mdesc_over_Masc": 4,
+      "ratio_Mdesc_over_dim_suN": "2.000000"
+    },
+    {
+      "K_per_layer": 15,
+      "L_asc": 1,
+      "L_desc": 5,
+      "M_asc": 15,
+      "M_desc": 75,
+      "N": 6,
+      "R_max": 10,
+      "asc_QFIM_is_4I": true,
+      "desc_QFIM_is_4I": true,
+      "desc_sublayer_exact_ranks": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "dim_suN": 35,
+      "ratio_Mdesc_over_Masc": 5,
+      "ratio_Mdesc_over_dim_suN": "2.142857"
+    }
+  ],
+  "t3b_tfxy_1exc_2local": [
+    {
+      "K_2local_generators": 4,
+      "L_asc": 1,
+      "L_desc": 1,
+      "M_asc": 4,
+      "M_desc": 4,
+      "R_max": 2,
+      "dim_gS_sun": 3,
+      "exceeds_dim_gS": true,
+      "n_qubits": 2,
+      "ratio_Mdesc_over_Masc": 1,
+      "sector_dim": 2
+    },
+    {
+      "K_2local_generators": 7,
+      "L_asc": 1,
+      "L_desc": 2,
+      "M_asc": 7,
+      "M_desc": 14,
+      "R_max": 4,
+      "dim_gS_sun": 8,
+      "exceeds_dim_gS": true,
+      "n_qubits": 3,
+      "ratio_Mdesc_over_Masc": 2,
+      "sector_dim": 3
+    },
+    {
+      "K_2local_generators": 10,
+      "L_asc": 1,
+      "L_desc": 3,
+      "M_asc": 10,
+      "M_desc": 30,
+      "R_max": 6,
+      "dim_gS_sun": 15,
+      "exceeds_dim_gS": true,
+      "n_qubits": 4,
+      "ratio_Mdesc_over_Masc": 3,
+      "sector_dim": 4
+    },
+    {
+      "K_2local_generators": 13,
+      "L_asc": 1,
+      "L_desc": 4,
+      "M_asc": 13,
+      "M_desc": 52,
+      "R_max": 8,
+      "dim_gS_sun": 24,
+      "exceeds_dim_gS": true,
+      "n_qubits": 5,
+      "ratio_Mdesc_over_Masc": 4,
+      "sector_dim": 5
+    }
+  ],
+  "t3c_so2n_band_law": [
+    {
+      "L_asc_desc": 3,
+      "L_oe": 2,
+      "M_asc_desc": 9,
+      "M_oe": 6,
+      "asc_ranks": [
+        3,
+        5,
+        6
+      ],
+      "desc_ranks": [
+        3,
+        5,
+        6
+      ],
+      "dim_so2n": 6,
+      "formula_C_m_2_minus_C_m_minus_L_2": [
+        3,
+        5,
+        6
+      ],
+      "m": 4,
+      "n": 2,
+      "oe_cond_at_pi_over_2": "1.000000000000000",
+      "ratio_M_asc_over_M_oe": "1.500000",
+      "reverse_givens_reduction_verified": true
+    },
+    {
+      "L_asc_desc": 5,
+      "L_oe": 3,
+      "M_asc_desc": 25,
+      "M_oe": 15,
+      "asc_ranks": [
+        5,
+        9,
+        12,
+        14,
+        15
+      ],
+      "desc_ranks": [
+        5,
+        9,
+        12,
+        14,
+        15
+      ],
+      "dim_so2n": 15,
+      "formula_C_m_2_minus_C_m_minus_L_2": [
+        5,
+        9,
+        12,
+        14,
+        15
+      ],
+      "m": 6,
+      "n": 3,
+      "oe_cond_at_pi_over_2": "1.000000000000000",
+      "ratio_M_asc_over_M_oe": "1.666667",
+      "reverse_givens_reduction_verified": true
+    },
+    {
+      "L_asc_desc": 7,
+      "L_oe": 4,
+      "M_asc_desc": 49,
+      "M_oe": 28,
+      "asc_ranks": [
+        7,
+        13,
+        18,
+        22,
+        25,
+        27,
+        28
+      ],
+      "desc_ranks": [
+        7,
+        13,
+        18,
+        22,
+        25,
+        27,
+        28
+      ],
+      "dim_so2n": 28,
+      "formula_C_m_2_minus_C_m_minus_L_2": [
+        7,
+        13,
+        18,
+        22,
+        25,
+        27,
+        28
+      ],
+      "m": 8,
+      "n": 4,
+      "oe_cond_at_pi_over_2": "1.000000000000000",
+      "ratio_M_asc_over_M_oe": "1.750000",
+      "reverse_givens_reduction_verified": true
+    },
+    {
+      "L_asc_desc": 9,
+      "L_oe": 5,
+      "M_asc_desc": 81,
+      "M_oe": 45,
+      "asc_ranks": [
+        9,
+        17,
+        24,
+        30,
+        35,
+        39,
+        42,
+        44,
+        45
+      ],
+      "desc_ranks": [
+        9,
+        17,
+        24,
+        30,
+        35,
+        39,
+        42,
+        44,
+        45
+      ],
+      "dim_so2n": 45,
+      "formula_C_m_2_minus_C_m_minus_L_2": [
+        9,
+        17,
+        24,
+        30,
+        35,
+        39,
+        42,
+        44,
+        45
+      ],
+      "m": 10,
+      "n": 5,
+      "oe_cond_at_pi_over_2": "1.000000000000000",
+      "ratio_M_asc_over_M_oe": "1.800000",
+      "reverse_givens_reduction_verified": true
+    }
+  ],
+  "t3d_graph_pass_bound": [
+    {
+      "N": 5,
+      "R_max": 8,
+      "bound_strictly_respected": true,
+      "instance": "path_5_desc",
+      "max_rank_at_lb": 8,
+      "max_rank_at_lb_minus_1": 6,
+      "pass_distance_lb": 4,
+      "tight": true
+    },
+    {
+      "N": 5,
+      "R_max": 8,
+      "bound_strictly_respected": true,
+      "instance": "path_5_asc",
+      "max_rank_at_lb": 8,
+      "max_rank_at_lb_minus_1": null,
+      "pass_distance_lb": 1,
+      "tight": true
+    },
+    {
+      "N": 5,
+      "R_max": 8,
+      "bound_strictly_respected": true,
+      "instance": "star_5_any",
+      "max_rank_at_lb": 8,
+      "max_rank_at_lb_minus_1": null,
+      "pass_distance_lb": 1,
+      "tight": true
+    },
+    {
+      "N": 6,
+      "R_max": 10,
+      "bound_strictly_respected": true,
+      "instance": "cycle_6_rev",
+      "max_rank_at_lb": 10,
+      "max_rank_at_lb_minus_1": 8,
+      "pass_distance_lb": 3,
+      "tight": true
+    },
+    {
+      "N": 7,
+      "R_max": 12,
+      "bound_strictly_respected": true,
+      "instance": "bintree_7_leaf2root",
+      "max_rank_at_lb": 12,
+      "max_rank_at_lb_minus_1": 4,
+      "pass_distance_lb": 2,
+      "tight": true
+    },
+    {
+      "N": 7,
+      "R_max": 12,
+      "bound_strictly_respected": true,
+      "instance": "bintree_7_root2leaf",
+      "max_rank_at_lb": 12,
+      "max_rank_at_lb_minus_1": null,
+      "pass_distance_lb": 1,
+      "tight": true
+    },
+    {
+      "N": 4,
+      "R_max": 6,
+      "bound_strictly_respected": true,
+      "instance": "K4_order",
+      "max_rank_at_lb": 6,
+      "max_rank_at_lb_minus_1": null,
+      "pass_distance_lb": 1,
+      "tight": true
+    }
+  ],
+  "theorem": "Theorem 3 (Parameter-order gap laws generalizing upheld Challenge #10766)"
+}
