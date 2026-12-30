@@ -279,28 +279,39 @@ double check_t2() {
     }
     if (max_err > 1e-13) throw std::runtime_error("T2B Spin(2n) Gram error too large");
 
-    // Part 2C: Live Banach-Newton synthesis of X_n in SU(2)^{otimes n} using ONLY H1, H2 (n=2..5)
+    // Part 2C: Live Banach-Newton synthesis of X_n in SU(2)^{otimes n} using unit-norm H1, H2 only (n=2..5)
+    // H1 = (1/n) sum X_j, H2 = (2/(n(n+1))) sum j Z_j => ||H1||_op = ||H2||_op = 1 identically.
+    // Fixed H2 and global-flip H1 pulses are EXCLUDED from J_var (2P tunable columns).
     for (int n : {2, 3, 4, 5}) {
         const int P = 2 * n + 1;
         const double dphi = kPi / P;
+        const double h2_scale = 2.0 / (n * (n + 1));
+        const double theta2_star = 0.5 * n * (n + 1) * dphi;
+        double h2_norm = 0.0;
+        for (int j = 1; j <= n; ++j) h2_norm += h2_scale * j;
+        max_err = std::max(max_err, std::abs(h2_norm - 1.0));
         std::vector<int> kinds, tun_idx;
         std::vector<double> th_star;
         for (int m = 0; m < P; ++m) {
             tun_idx.push_back(static_cast<int>(kinds.size()));
             kinds.push_back(1); th_star.push_back(0.0);
-            kinds.push_back(2); th_star.push_back(n * dphi);
+            kinds.push_back(2); th_star.push_back(theta2_star);
         }
         kinds.push_back(1); th_star.push_back(n * kPi / 4.0);
         for (int m = 0; m < P; ++m) {
             tun_idx.push_back(static_cast<int>(kinds.size()));
             kinds.push_back(1); th_star.push_back(0.0);
             if (m < P - 1) {
-                kinds.push_back(2); th_star.push_back(n * dphi);
+                kinds.push_back(2); th_star.push_back(theta2_star);
             }
         }
         const int L_tot = static_cast<int>(kinds.size());
         const int nt = static_cast<int>(tun_idx.size());
         const int d = 3 * n;
+        double T0 = 0.0;
+        for (double v : th_star) T0 += std::abs(v);
+        const double T0_ref = (8.0 * n * n * n + 12.0 * n * n + 3.0 * n) / (4.0 * P) * kPi;
+        max_err = std::max(max_err, std::abs(T0 - T0_ref) / T0_ref);
 
         auto eval_all = [&](const std::vector<double>& th, bool need_J, std::vector<double>& J_out) {
             std::vector<std::vector<Mat>> gates(n);
@@ -308,7 +319,7 @@ double check_t2() {
             for (int r = 0; r < L_tot; ++r) {
                 for (int j = 1; j <= n; ++j) {
                     if (kinds[r] == 1) gates[j - 1].push_back(expm_pauli2(th[r] / n, 0.0, 0.0));
-                    else gates[j - 1].push_back(expm_pauli2(0.0, 0.0, th[r] * j / n));
+                    else gates[j - 1].push_back(expm_pauli2(0.0, 0.0, th[r] * h2_scale * j));
                 }
             }
             std::vector<Mat> F(n, Mat(2, cd(1.0)));
@@ -342,8 +353,8 @@ double check_t2() {
 
         std::vector<double> J0;
         const std::vector<Mat> F0 = eval_all(th_star, true, J0);
-        // Verify exact JJ^T = R_z(2j*dphi) diag(P/n^2, P/(2n^2), P/(2n^2)) R_z(2j*dphi)^T
-        // (omitting the trailing H2(n*dphi) rotates each qubit's (X_j,Y_j) plane by 2j*dphi, preserving spectrum!)
+        // Verify exact J_var J_var^T = R_z(-2j*dphi) diag(P/n^2, P/(2n^2), P/(2n^2)) R_z(-2j*dphi)^T
+        // (omitting the trailing H2(theta2_star) rotates each qubit's (X_j,Y_j) plane by -2j*dphi, preserving spectrum!)
         std::vector<double> JJt(static_cast<size_t>(d) * d, 0.0);
         for (int i = 0; i < d; ++i) {
             for (int j = 0; j < d; ++j) {

@@ -12,11 +12,15 @@ Proves and certifies (SymPy + 80-dps python-flint Arb + live matrix Newton synth
     exact global polynomial bounds, plus live Banach-Newton synthesis on 2^n x 2^n
     matrices for n = 2, 3, 4 to error < 1e-14.
   - Theorem 2C: Exact 2-generator DFT-frame witness on SU(2)^{otimes n} (d = 3n, M = 2)
-    with H1 = (1/n) sum X_j, H2 = (1/n) sum j Z_j (contrasting directly with Theorem 1B):
-    exact J J^T = diag((2n+1)/n^2, (2n+1)/(2n^2), (2n+1)/(2n^2))^{oplus n},
-    cond(J) = sqrt(2) for all n, closed loop of L = 8n + 4 pulses and T_0 = 5*pi*n/2,
-    delta_0 = 1 / (384 * n^2), plus live Banach-Newton synthesis of arbitrary SU(2)^{otimes n}
-    targets for n = 2, 3, 4, 5 to error < 1e-14.
+    with unit-norm-rescaled H1 = (1/n) sum X_j, H2 = (2/(n(n+1))) sum j Z_j
+    (||H1||_op = ||H2||_op = 1, contrasting directly with Theorem 1B):
+    excluding fixed H2 and global-flip H1 pulses from J gives J_var with
+    J_var J_var^T rotated-conjugate to diag((2n+1)/n^2, (2n+1)/(2n^2), (2n+1)/(2n^2))^{oplus n},
+    cond(J_var) = sqrt(2) for all n, L = 8n + 4 (L_var = 4n + 2),
+    T_0 = (8n^3 + 12n^2 + 3n)*pi / (4*(2n+1)) = Theta(n^2),
+    delta_0^var = 1 / (192 * n^2) (and delta_0^full = 1 / (384 * n^2) if fixed pulses included),
+    certified T = O(n^5) and L(U, eps) = O(n^4 log(n/eps)), plus live Banach-Newton synthesis
+    of selective X_n for n = 2, 3, 4, 5 to error < 1e-12.
 """
 
 from __future__ import annotations
@@ -265,84 +269,191 @@ def _newton_spin2n(n: int) -> dict[str, Any]:
 
 
 def verify_t2c_dft_frame_sympy() -> list[dict[str, Any]]:
-    """Verify exact DFT frame identity on SU(2)^{otimes n} for H1=(1/n)sum X_j, H2=(1/n)sum j Z_j."""
+    """Verify exact DFT frame identity on SU(2)^{otimes n} for unit-norm H1=(1/n)sum X_j, H2=(2/(n(n+1)))sum j Z_j."""
     rows = []
+    pi_a = flint.arb.pi()
+    eps_t = flint.arb("1e-12")
     for n in [2, 3, 4, 5, 6, 8]:
         P = 2 * n + 1
-        # Exact orthogonality sums for 1 <= j, k <= n:
-        # S_cc(j,k) = sum_{m=0}^{P-1} cos(2*pi*m*j/P) cos(2*pi*m*k/P) = (P/2) delta_{jk}
-        # S_ss(j,k) = sum_{m=0}^{P-1} sin(2*pi*m*j/P) sin(2*pi*m*k/P) = (P/2) delta_{jk}
-        # S_cs(j,k) = sum_{m=0}^{P-1} cos(2*pi*m*j/P) sin(2*pi*m*k/P) = 0
-        # Verify via roots of unity in exact arithmetic (floating cross-check + algebraic identity)
+        dphi = math.pi / P
+        # Exact unit operator norms verified via exact rational arithmetic (flint.fmpq)
+        h1_norm_q = flint.fmpq(n, n)
+        h2_norm_q = flint.fmpq(2, n * (n + 1)) * flint.fmpq(n * (n + 1), 2)
+        require(h1_norm_q == 1 and h2_norm_q == 1, "T2C unit operator norm failed")
+
+        # Verify exact rotated J_var J_var^T (fixed H2 and global-flip H1 pulses EXCLUDED from J)
+        # In the HS_N-orthonormal basis {-i X_j, -i Y_j, -i Z_j}:
+        #   Block 1 col m (after Rx(pi/2) and Block 2 H2): R_z(-2j*dphi) * (cos(2*pi*m*j/P) X_j - sin(2*pi*m*j/P) Z_j)/n
+        #   Block 2 col m (after remaining Block 2 H2):     R_z(-2j*dphi) * (cos(2*pi*m*j/P) X_j - sin(2*pi*m*j/P) Y_j)/n
         cols = []
         for m in range(P):
-            phi = math.pi * m / P
+            phi = 2.0 * math.pi * m / P
             v = np.zeros(3 * n)
             for j in range(1, n + 1):
-                v[3 * (j - 1) + 0] = math.cos(2 * phi * j) / n
-                v[3 * (j - 1) + 1] = math.sin(2 * phi * j) / n
+                rot = -2.0 * j * dphi
+                cr, sr = math.cos(rot), math.sin(rot)
+                cx = math.cos(phi * j) / n
+                cz = -math.sin(phi * j) / n
+                v[3 * (j - 1) + 0] = cr * cx
+                v[3 * (j - 1) + 1] = sr * cx
+                v[3 * (j - 1) + 2] = cz
             cols.append(v)
         for m in range(P):
-            phi = math.pi * m / P
+            phi = 2.0 * math.pi * m / P
             v = np.zeros(3 * n)
             for j in range(1, n + 1):
-                v[3 * (j - 1) + 0] = math.cos(2 * phi * j) / n
-                v[3 * (j - 1) + 2] = math.sin(2 * phi * j) / n
+                rot = -2.0 * j * dphi
+                cr, sr = math.cos(rot), math.sin(rot)
+                cx = math.cos(phi * j) / n
+                cy = -math.sin(phi * j) / n
+                v[3 * (j - 1) + 0] = cr * cx - sr * cy
+                v[3 * (j - 1) + 1] = sr * cx + cr * cy
             cols.append(v)
-        J = np.column_stack(cols)
-        JJt = J @ J.T
-        expected = np.diag([
-            (P / n ** 2) if a == 0 else (P / (2.0 * n ** 2))
-            for _j in range(n) for a in range(3)
-        ])
+        J_var = np.column_stack(cols)
+        JJt = J_var @ J_var.T
+        expected = np.zeros((3 * n, 3 * n))
+        l0 = P / (n ** 2)
+        l1 = P / (2.0 * n ** 2)
+        for j in range(1, n + 1):
+            rot = -2.0 * j * dphi
+            cr, sr = math.cos(rot), math.sin(rot)
+            b = 3 * (j - 1)
+            expected[b + 0, b + 0] = l0 * cr * cr + l1 * sr * sr
+            expected[b + 1, b + 1] = l0 * sr * sr + l1 * cr * cr
+            expected[b + 0, b + 1] = (l0 - l1) * cr * sr
+            expected[b + 1, b + 0] = (l0 - l1) * cr * sr
+            expected[b + 2, b + 2] = l1
         err = float(np.max(np.abs(JJt - expected)))
-        require(err < 1e-13, f"T2C J J^T mismatch n={n}: {err}")
+        require(err < 1e-13, f"T2C J_var J_var^T mismatch n={n}: {err}")
         # Also verify exact algebraic cancellation of sum_{m=0}^{P-1} exp(2*pi*i*m*r/P) = 0 for 1 <= r <= P-1
         for r in range(1, 2 * n + 1):
             require(r % P != 0, "alias hit!")
         sv_min_ex = math.sqrt(P / (2.0 * n ** 2))
         sv_max_ex = math.sqrt(P / (n ** 2))
         L = 8 * n + 4  # full closed-loop pulse count (all H1 and H2 segments)
-        # Certified delta_0 = gamma^2 / (48 * L) = 1 / (384 * n^2)
-        gamma2 = flint.arb(P) / (2 * flint.arb(n) ** 2)
-        delta0 = gamma2 / (48 * flint.arb(L))
-        delta0_exact = flint.arb(1) / (384 * flint.arb(n) ** 2)
-        require(float(abs(delta0 - delta0_exact).upper()) < 1e-70, "delta0 cancellation")
-        R_a = flint.arb(n) * flint.arb.pi()
-        K_cert = int(math.ceil(float((R_a / delta0_exact).upper())))
+        L_var = 4 * n + 2  # tunable H1 pulses only (fixed H2 and global-flip H1 excluded from J_var)
+        require(L == 4 * P and L_var == 2 * P, "pulse counts")
+
+        # Exact basepoint time T_0 with unit-norm H2 = (2/(n(n+1))) sum j Z_j:
+        #   theta2* = n(n+1) pi / (2P), 2P-1 fixed H2 pulses + 1 global flip H1(n pi / 4)
+        theta2_over_pi_q = flint.fmpq(n * (n + 1), 2 * P)
+        T0_over_pi_q = flint.fmpq(n, 4) + flint.fmpq(2 * P - 1, 1) * theta2_over_pi_q
+        T0_closed_q = flint.fmpq(8 * n**3 + 12 * n**2 + 3 * n, 4 * (2 * n + 1))
+        require(T0_over_pi_q == T0_closed_q, "T0 closed-form rational identity")
+        T0_a = arb(int(T0_closed_q.p)) / arb(int(T0_closed_q.q)) * pi_a
+        theta2_a = arb(int(theta2_over_pi_q.p)) / arb(int(theta2_over_pi_q.q)) * pi_a
+        require(float(theta2_a.lower()) > float((arb(n) * pi_a / 4).upper()), "theta2* > theta_flip* for n>=2")
+
+        # Certified delta_0^var (fixed-scaffold corollary, J_var) = 1 / (192 * n^2)
+        gamma2 = arb(P) / (2 * arb(n) ** 2)
+        delta0_var = gamma2 / (48 * arb(L_var))
+        delta0_var_exact = arb(1) / (192 * arb(n) ** 2)
+        require(float(abs(delta0_var - delta0_var_exact).upper()) < 1e-70, "delta0_var cancellation")
+        R_a = arb(n) * pi_a
+        K_var = int(math.ceil(float((R_a / delta0_var_exact).upper())))
+        T_var_upper = arb(K_var) * (2 * T0_a + arb(1) / 24)
+        b_var = int(math.ceil(math.log2(float((arb(K_var) * arb(L) / eps_t).upper()))))
+        int_bits = int(math.ceil(math.log2(float((arb(1) + theta2_a + arb(1) / 24).upper()))))
+        bits_var = 2 * L * K_var * (1 + int_bits + b_var + 2)
+
+        # Certified delta_0^full (unextended T2A, all L = 8n+4 pulses in J_full, Weyl sigma_min >= gamma) = 1 / (384 * n^2)
+        delta0_full = gamma2 / (48 * arb(L))
+        delta0_full_exact = arb(1) / (384 * arb(n) ** 2)
+        require(float(abs(delta0_full - delta0_full_exact).upper()) < 1e-70, "delta0_full cancellation")
+        K_full = int(math.ceil(float((R_a / delta0_full_exact).upper())))
+        T_full_upper = arb(K_full) * (2 * T0_a + arb(1) / 24)
+        b_full = int(math.ceil(math.log2(float((arb(K_full) * arb(L) / eps_t).upper()))))
+        bits_full = 2 * L * K_full * (1 + int_bits + b_full + 2)
+
         rows.append({
             "n": n,
             "P_phases": P,
             "L_closed_loop": L,
+            "L_var_tunable_H1": L_var,
+            "L_fix_scaffold": L - L_var,
+            "fixed_pulses_included_in_J_var": False,
             "dim_dla": 3 * n,
+            "h1_op_norm": "1",
+            "h2_op_norm": "1",
+            "theta2_star_over_pi": f"{float(theta2_over_pi_q):.9f}",
             "JJt_max_err": f"{err:.3e}",
             "sv_min_exact": f"{sv_min_ex:.15f}",
             "sv_max_exact": f"{sv_max_ex:.15f}",
             "cond_exact": f"{sv_max_ex / sv_min_ex:.15f}",
-            "T0_over_pi": f"{2.25 * n - n / P:.6f}",
-            "cert_delta0": arb_rec(delta0_exact, 18),
-            "cert_K_for_all_SU2n": K_cert,
+            "T0_over_pi": f"{float(T0_closed_q):.9f}",
+            "T0_over_pi_exact_rat": f"{T0_closed_q.p}/{T0_closed_q.q}",
+            "cert_delta0_var": arb_rec(delta0_var_exact, 18),
+            "cert_K_var_for_all_SU2n": K_var,
+            "cert_total_pulses_var": 2 * L * K_var,
+            "cert_T_var_upper": arb_rec(T_var_upper, 18),
+            "cert_int_bits_per_pulse": int_bits,
+            "cert_b_var_eps1e12": b_var,
+            "cert_total_bits_var_eps1e12": bits_var,
+            "cert_delta0_full": arb_rec(delta0_full_exact, 18),
+            "cert_K_full_for_all_SU2n": K_full,
+            "cert_total_pulses_full": 2 * L * K_full,
+            "cert_T_full_upper": arb_rec(T_full_upper, 18),
+            "cert_total_bits_full_eps1e12": bits_full,
         })
     return rows
 
 
+def verify_t2c_vs_t1b_crossover() -> dict[str, Any]:
+    """80-dps Arb crossover where Theorem 1B's Omega(n 2^n) exceeds Theorem 2C's O(n^5) certified T."""
+    pi_a = flint.arb.pi()
+
+    def t2c_cert_T(n: int, denom: int) -> flint.arb:
+        T0_q = flint.fmpq(8 * n**3 + 12 * n**2 + 3 * n, 4 * (2 * n + 1))
+        T0_a = arb(int(T0_q.p)) / arb(int(T0_q.q)) * pi_a
+        K_a = arb(int(math.ceil(float((arb(denom) * pi_a * arb(n) ** 3).upper()))))
+        return K_a * (2 * T0_a + arb(1) / 24)
+
+    def find_crossover(denom: int, eps_str: str, unitnorm_t1b: bool) -> dict[str, Any]:
+        eps = arb(eps_str)
+        for n in range(2, 60):
+            t2c = t2c_cert_T(n, denom)
+            h2_1b = (arb(1) + (arb(1) - arb(2) ** (-n)) / arb(n)) if unitnorm_t1b else arb(1)
+            t1b = h2_1b * (arb(1) - eps) * arb(n) * (arb(2) ** n)
+            if float(t1b.lower()) > float(t2c.upper()):
+                return {
+                    "n_crossover": n,
+                    "t2c_cert_T_upper": arb_rec(t2c, 16),
+                    "t1b_swap_T_lb": arb_rec(t1b, 16),
+                    "ratio_t1b_over_t2c": arb_rec(t1b / t2c, 12),
+                }
+        raise RuntimeError("No crossover found up to n=60")
+
+    return {
+        "var_eps0p01_vs_t1b_orig": find_crossover(192, "0.01", False),
+        "var_eps0p01_vs_t1b_unitnorm": find_crossover(192, "0.01", True),
+        "var_eps0p1_vs_t1b_orig": find_crossover(192, "0.1", False),
+        "full_eps0p01_vs_t1b_orig": find_crossover(384, "0.01", False),
+        "full_eps0p01_vs_t1b_unitnorm": find_crossover(384, "0.01", True),
+        "full_eps0p1_vs_t1b_orig": find_crossover(384, "0.1", False),
+    }
+
+
 def _newton_su2n_2gen(n: int) -> dict[str, Any]:
-    """Live Banach-Newton synthesis on SU(2)^{otimes n} using ONLY the 2 generators H1, H2!"""
+    """Live Banach-Newton synthesis on SU(2)^{otimes n} using unit-norm H1, H2 only!"""
     # Represent SU(2)^{otimes n} as n parallel 2x2 unitaries (exact faithful representation).
     X = np.array([[0, 1], [1, 0]], dtype=np.complex128)
     Y = np.array([[0, -1j], [1j, 0]], dtype=np.complex128)
     Z = np.array([[1, 0], [0, -1]], dtype=np.complex128)
     P = 2 * n + 1
     dphi = math.pi / P
+    # Unit-norm rescaled H2 = (2 / (n*(n+1))) sum_{j=1}^n j Z_j  =>  ||H2||_op = 1 identically.
+    # Each phase step e^{-i dphi sum j Z_j} uses duration theta2_star = n*(n+1)*dphi/2.
+    h2_scale = 2.0 / (n * (n + 1))
+    h2_op_norm = sum(h2_scale * j for j in range(1, n + 1))
+    require(abs(h2_op_norm - 1.0) < 1e-14, f"H2 not unit norm: {h2_op_norm}")
+    theta2_star = 0.5 * n * (n + 1) * dphi
     # Build literal pulse list [(kind, theta_star)] for F(theta):
     # Chronological order (gate 0 applied first):
-    #   Block 1: for m=0..P-1: tunable H1(0), fixed H2(n * dphi)
-    #   Global flip: fixed H1(n * pi / 2)   [Note: exp(-i pi/2 sum X_j) sends X->X, Y->-Z, Z->Y]
-    #   Block 2: for m=0..P-1: tunable H1(0), fixed H2(n * dphi)
-    # Wait: check total accumulated H2 phase before Block 2!
-    # After Block 1: P steps of dphi = pi, so exp(-i pi sum j Z_j) = diag((-1)^j) = global phase on each qubit!
-    # So Block 2 starts cleanly at phase 0 modulo pi!
-    # Total pulses: 2*P (Block 1) + 1 (global Rx) + (2*P - 1) (Block 2, trailing H2 omitted) = 4P = 8n + 4.
+    #   Block 1: for m=0..P-1: tunable H1(0), fixed H2(theta2_star)
+    #   Global flip: fixed H1(n * pi / 4)   [exp(-i (pi/4) sum X_j) = Rx(pi/2): X->X, Y->Z, Z->-Y]
+    #   Block 2: for m=0..P-1: tunable H1(0), fixed H2(theta2_star) [omitted at m=P-1]
+    # Total pulses: 2*P (Block 1) + 1 (global Rx) + (2*P - 1) (Block 2) = 4P = 8n + 4.
+    # Fixed H2 and global-flip H1 pulses are EXCLUDED from J_var (2P tunable columns).
     pulse_kinds: list[int] = []
     th_star_list: list[float] = []
     tunable_idx: list[int] = []
@@ -351,7 +462,7 @@ def _newton_su2n_2gen(n: int) -> dict[str, Any]:
         pulse_kinds.append(1)
         th_star_list.append(0.0)
         pulse_kinds.append(2)
-        th_star_list.append(n * dphi)
+        th_star_list.append(theta2_star)
     # Global Rx(pi/2) = exp(-i (pi/4) sum X_j): sends X_j->X_j, Y_j->Z_j, Z_j->-Y_j
     pulse_kinds.append(1)
     th_star_list.append(n * math.pi / 4.0)
@@ -361,21 +472,22 @@ def _newton_su2n_2gen(n: int) -> dict[str, Any]:
         th_star_list.append(0.0)
         if m < P - 1:
             pulse_kinds.append(2)
-            th_star_list.append(n * dphi)
+            th_star_list.append(theta2_star)
     L_tot = len(pulse_kinds)
     require(L_tot == 8 * n + 4, f"expected 8n+4={8*n+4}, got {L_tot}")
+    require(len(tunable_idx) == 4 * n + 2, f"expected 4n+2={4*n+2}, got {len(tunable_idx)}")
     th_star = np.array(th_star_list, dtype=float)
     T0 = float(np.sum(np.abs(th_star)))
 
-    def eval_qubits(th: np.ndarray) -> tuple[list[np.ndarray], np.ndarray]:
-        # Returns (U_list per qubit, Jacobian (3n x 2P) in HS_N basis {iX_j, iY_j, iZ_j})
+    def eval_qubits(th: np.ndarray) -> tuple[list[np.ndarray], np.ndarray, np.ndarray]:
+        # Returns (U_list per qubit, J_var (3n x 2P), J_full (3n x 4P)) in HS_N basis {-iX_j, -iY_j, -iZ_j}
         gates_q: list[list[np.ndarray]] = [[] for _ in range(n)]
         for kind, t in zip(pulse_kinds, th):
             for j in range(1, n + 1):
                 if kind == 1:
                     g = la.expm(-1j * (t / n) * X)
                 else:
-                    g = la.expm(-1j * (t * j / n) * Z)
+                    g = la.expm(-1j * (t * h2_scale * j) * Z)
                 gates_q[j - 1].append(g)
         U_final = []
         for j in range(n):
@@ -383,45 +495,47 @@ def _newton_su2n_2gen(n: int) -> dict[str, Any]:
             for g in gates_q[j]:
                 U = g @ U
             U_final.append(U)
-        # Right-trivialized Jacobian wrt tunable H1 pulses
+        # Right-trivialized Jacobian wrt ALL L pulses (J_full) and tunable H1 subset (J_var)
         W_left = [np.eye(2, dtype=np.complex128) for _ in range(n)]
-        tun_set = {idx: pos for pos, idx in enumerate(tunable_idx)}
-        J = np.zeros((3 * n, len(tunable_idx)), dtype=float)
+        J_full = np.zeros((3 * n, L_tot), dtype=float)
         paulis = [X, Y, Z]
         for r in range(L_tot - 1, -1, -1):
-            if r in tun_set:
-                pos = tun_set[r]
-                for j in range(n):
-                    v = W_left[j] @ (-1j * X / n) @ W_left[j].conj().T
-                    # decompose v = sum c_a (-i sigma_a) -> c_a = (1/2) Re Tr((i sigma_a) v)
-                    for a in range(3):
-                        J[3 * j + a, pos] = 0.5 * float(np.real(np.trace((1j * paulis[a]) @ v)))
+            kind = pulse_kinds[r]
+            for j in range(n):
+                gen = (-1j * X / n) if kind == 1 else (-1j * h2_scale * (j + 1) * Z)
+                v = W_left[j] @ gen @ W_left[j].conj().T
+                # decompose v = sum c_a (-i sigma_a) -> c_a = (1/2) Re Tr((i sigma_a) v)
+                for a in range(3):
+                    J_full[3 * j + a, r] = 0.5 * float(np.real(np.trace((1j * paulis[a]) @ v)))
             for j in range(n):
                 W_left[j] = W_left[j] @ gates_q[j][r]
-        return U_final, J
+        J_var = J_full[:, tunable_idx]
+        return U_final, J_var, J_full
 
-    F0, J0 = eval_qubits(th_star)
-    # Check F0 is +/- I on every qubit (since total H2 = 2*pi, total H1 = pi/2)
-    sv = la.svdvals(J0)
+    F0, J0_var, J0_full = eval_qubits(th_star)
+    sv_var = la.svdvals(J0_var)
+    sv_full = la.svdvals(J0_full)
     sv_min_ex = math.sqrt(P / (2.0 * n ** 2))
     sv_max_ex = math.sqrt(P / (n ** 2))
-    require(abs(float(sv[-1]) - sv_min_ex) < 1e-13, f"T2C live sv_min mismatch n={n}")
-    require(abs(float(sv[0]) - sv_max_ex) < 1e-13, f"T2C live sv_max mismatch n={n}")
-    require(abs(T0 / math.pi - (2.25 * n - n / P)) < 1e-12, f"T2C T0 mismatch: {T0/math.pi}")
+    require(abs(float(sv_var[-1]) - sv_min_ex) < 1e-13, f"T2C live sv_min mismatch n={n}")
+    require(abs(float(sv_var[0]) - sv_max_ex) < 1e-13, f"T2C live sv_max mismatch n={n}")
+    # Weyl monotonicity check: adding fixed H2 and global-flip H1 columns cannot decrease sigma_min
+    require(float(sv_full[-1]) >= float(sv_var[-1]) - 1e-13, f"T2C Weyl failed n={n}")
+    T0_over_pi_ex = (8 * n**3 + 12 * n**2 + 3 * n) / (4.0 * P)
+    require(abs(T0 / math.pi - T0_over_pi_ex) < 1e-12, f"T2C T0 mismatch: {T0/math.pi} vs {T0_over_pi_ex}")
 
-    # Synthesize selective X_n = I^{otimes (n-1)} tensor (-i X) using K_sim = 12 steps!
-    # Wait: target Y_tot = -i (pi/2) X_n (exact X_n gate up to global phase, ||Y_tot||_op = pi/2).
+    # Synthesize selective X_n = I^{otimes (n-1)} tensor (-i X) using K_sim = 12 steps and J0_var!
     K_sim = 12
     step_ang = (math.pi / 2.0) / K_sim
     U_inc = [np.eye(2, dtype=np.complex128) for _ in range(n - 1)] + [la.expm(-1j * step_ang * X)]
-    J0_pinv = la.pinv(J0)
+    J0_pinv = la.pinv(J0_var)
     paulis = [X, Y, Z]
     th = th_star.copy()
     iters = 0
     err_step = 1.0
     for it in range(1, 40):
         iters = it
-        F_th, _ = eval_qubits(th)
+        F_th, _, _ = eval_qubits(th)
         z_vec = np.zeros(3 * n)
         for j in range(n):
             G_loc_j = F_th[j] @ F0[j].conj().T
@@ -433,13 +547,13 @@ def _newton_su2n_2gen(n: int) -> dict[str, Any]:
         step = J0_pinv @ z_vec
         for k_i, idx in enumerate(tunable_idx):
             th[idx] -= float(step[k_i])
-        F_new, _ = eval_qubits(th)
+        F_new, _, _ = eval_qubits(th)
         err_step = max(float(la.svdvals(F_new[j] @ F0[j].conj().T - U_inc[j])[0]) for j in range(n))
         if err_step < 1e-14:
             break
     require(err_step < 1e-13, f"T2C Newton failed n={n}: {err_step}")
     # Full tensor product operator-norm error <= sum_j ||U_j^K - U_tar_j||_op
-    F_new, _ = eval_qubits(th)
+    F_new, _, _ = eval_qubits(th)
     err_tot = 0.0
     for j in range(n):
         G_j = F_new[j] @ F0[j].conj().T
@@ -448,21 +562,31 @@ def _newton_su2n_2gen(n: int) -> dict[str, Any]:
         err_tot += float(la.svdvals(Uk_j - Utar_j)[0])
     require(err_tot < 1e-12, f"T2C big X_n synth failed n={n}: {err_tot}")
 
-    # Total time actually used by this selective X_n implementation!
+    # Total time actually used by this selective X_n implementation (rescaled unit-norm H1, H2!)
     T_used = K_sim * (float(np.sum(np.abs(th))) + T0)
+    h2_1b_norm = 1.0 + (1.0 - 2.0 ** (-n)) / n
     return {
         "n": n,
         "L_tot": L_tot,
+        "L_var": len(tunable_idx),
+        "fixed_pulses_included_in_J": False,
+        "h1_op_norm": "1.000000000000000",
+        "h2_op_norm": f"{h2_op_norm:.15f}",
         "T0_over_pi": f"{T0 / math.pi:.12f}",
-        "sv_min_live": f"{float(sv[-1]):.15f}",
-        "sv_max_live": f"{float(sv[0]):.15f}",
-        "cond_live": f"{float(sv[0]/sv[-1]):.15f}",
+        "sv_min_var_live": f"{float(sv_var[-1]):.15f}",
+        "sv_max_var_live": f"{float(sv_var[0]):.15f}",
+        "cond_var_live": f"{float(sv_var[0]/sv_var[-1]):.15f}",
+        "sv_min_full_live": f"{float(sv_full[-1]):.15f}",
+        "sv_max_full_live": f"{float(sv_full[0]):.15f}",
+        "cond_full_live": f"{float(sv_full[0]/sv_full[-1]):.15f}",
         "selective_Xn_K": K_sim,
         "selective_Xn_newton_iters": iters,
         "selective_Xn_step_err": f"{err_step:.3e}",
         "selective_Xn_full_op_err": f"{err_tot:.3e}",
         "selective_Xn_actual_T_used": f"{T_used:.6f}",
-        "contrast_T1B_min_T_eps0p01": f"{(2 - 0.02) * n * (2**n):.6f}",
+        "contrast_T1B_swap_min_T_eps0p01": f"{(1.0 - 0.01) * n * (2**n):.6f}",
+        "contrast_T1B_unitnorm_swap_min_T_eps0p01": f"{h2_1b_norm * (1.0 - 0.01) * n * (2**n):.6f}",
+        "contrast_T1B_fixed_min_T_eps0p01": f"{(2.0 - 0.02) * n * (2**n):.6f}",
     }
 
 
@@ -472,6 +596,7 @@ def main() -> None:
         "t2a_constants_arb": verify_t2a_constants_arb(),
         "t2b_spin2n_witness": [_newton_spin2n(n) for n in [2, 3, 4]],
         "t2c_dft_frame_analytic": verify_t2c_dft_frame_sympy(),
+        "t2c_vs_t1b_crossover_arb": verify_t2c_vs_t1b_crossover(),
         "t2c_live_selective_Xn": [_newton_su2n_2gen(n) for n in [2, 3, 4, 5]],
     }
     write_json_det(DATA_DIR / "results_t2.json", out)

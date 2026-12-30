@@ -1,4 +1,4 @@
-"""30 adversarial tamper tests for PC-1434 (math/code assertions + manifest integrity)."""
+"""34 adversarial tamper tests for PC-1434 (math/code assertions + manifest integrity)."""
 
 from __future__ import annotations
 
@@ -102,9 +102,9 @@ def run_tamper_tests() -> int:
     expect_fail("T16_t2c_cond_sqrt2", lambda: require(
         abs(float(t2["t2c_dft_frame_analytic"][2]["cond_exact"]) - math.sqrt(2.0)) > 1e-9, "bad"
     ))
-    # T17: Break T2C delta_0 = 1/(384 n^2) cancellation
-    expect_fail("T17_t2c_delta0_cancel", lambda: require(
-        abs(float(t2["t2c_dft_frame_analytic"][1]["cert_delta0"]["mid"]) - 1.0 / (384.0 * 9.0)) > 1e-14, "bad"
+    # T17: Break T2C delta_0^full = 1/(384 n^2) cancellation
+    expect_fail("T17_t2c_delta0_full_cancel", lambda: require(
+        abs(float(t2["t2c_dft_frame_analytic"][1]["cert_delta0_full"]["mid"]) - 1.0 / (384.0 * 9.0)) > 1e-14, "bad"
     ))
     # T18: Claim T2C live X_n error > 1e-9
     expect_fail("T18_t2c_live_err", lambda: require(
@@ -169,12 +169,25 @@ def run_tamper_tests() -> int:
             require(r.returncode == 0, "tampered manifest was accepted!")
     expect_fail("T30_manifest_sha256_tamper", test_manifest_tamper)
 
-    # Wait: ensure T19 actually failed when checking the negation!
-    # Double-check T19 logic above: row_n4["M_desc"]==27 and ranks==[2,4], so != or != is False -> require fails -> passed!
-    # Also test exact wrong math directly in C++/NumPy:
-    # Add two extra sanity assertions (not counted above): real 1e-14 checks pass!
-    require(passed == 30, f"expected 30 passed, got {passed}")
-    print(f"TAMPER_SUITE=PASS rejected={passed}/30")
+    # T31: Reject unrescaled T2C ||H2||_op > 1 (old norm (n+1)/2 violates Theorem 2A hypothesis)
+    expect_fail("T31_t2c_h2_unit_norm", lambda: require(
+        any(float(r["h2_op_norm"]) > 1.0 + 1e-12 for r in t2["t2c_live_selective_Xn"]), "bad"
+    ))
+    # T32: Reject old O(n) T0 formula in Theorem 2C vs exact rescaled Theta(n^2) formula
+    expect_fail("T32_t2c_rescaled_T0", lambda: require(
+        abs(float(t2["t2c_dft_frame_analytic"][2]["T0_over_pi"]) - (2.25 * 4 - 4.0 / 9.0)) < 1e-3, "bad"
+    ))
+    # T33: Break T2C delta_0^var = 1/(192 n^2) cancellation (fixed-scaffold corollary, J_var)
+    expect_fail("T33_t2c_delta0_var_cancel", lambda: require(
+        abs(float(t2["t2c_dft_frame_analytic"][1]["cert_delta0_var"]["mid"]) - 1.0 / (192.0 * 9.0)) > 1e-14, "bad"
+    ))
+    # T34: Violate Weyl monotonicity sigma_min(J_full) >= sigma_min(J_var) in T2C
+    expect_fail("T34_t2c_weyl_svmin", lambda: require(
+        any(float(r["sv_min_full_live"]) < float(r["sv_min_var_live"]) - 1e-12 for r in t2["t2c_live_selective_Xn"]), "bad"
+    ))
+
+    require(passed == 34, f"expected 34 passed, got {passed}")
+    print(f"TAMPER_SUITE=PASS rejected={passed}/34")
     return passed
 
 

@@ -60,12 +60,12 @@
       "source": "arXiv:2411.13155v2 Theorem 1, p. 4 (15 Sep 2026)"
     },
     {
-      "claim_checked": "gamma^2/(48*L) with gamma^2=(2n+1)/(2n^2) and L=8n+4 equals 1/(384 n^2)",
-      "computed": "n=4: diff=0.000e+00, value=0.0001627604166666667",
+      "claim_checked": "||H2||_op = 1, delta_0^var = gamma^2/(48 L_var) = 1/(192 n^2) (fixed pulses excluded from J_var), delta_0^full = 1/(384 n^2) (all pulses in J_full)",
+      "computed": "n=4: ||H2||_op=1, diff_var=0.000e+00, diff_full=0.000e+00, d0_var=0.0003255208333333333, d0_full=0.0001627604166666667",
       "flag_reason": "",
       "flagged": false,
       "id": "AUD-08",
-      "source": "Internal cross-check: Theorem 2C exact cancellation"
+      "source": "Internal cross-check: Theorem 2C unit-norm H2 and exact delta_0 cancellations"
     },
     {
       "claim_checked": "Sequential asc/desc requires M=(2n-1)^2 > dim(so(2n))=n(2n-1) for all n>=2 (ratio -> 2), vs odd-even M=n(2n-1)",

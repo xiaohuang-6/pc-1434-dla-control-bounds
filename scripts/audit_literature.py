@@ -136,19 +136,23 @@ def run_checked_by_calculation() -> list[dict[str, Any]]:
         "flag_reason": "KOM Theorem 1 is norm-based and does not detect exponentially small frequency gaps (SWAP ratio ~2773x at n=10, ~3.91e6x at n=20); Lemma 1.1 supplies the missing commutator-sensitive bound." if flagged_07 else "",
     })
 
-    # AUD-08: Theorem 2B vs Theorem 2C certified delta_0 algebraic cancellation check
+    # AUD-08: Theorem 2C unit-norm rescaling and certified delta_0 algebraic cancellation check
     n_chk = 4
-    d0_t2c_raw = (arb(2 * n_chk + 1) / (2 * arb(n_chk) ** 2)) / (48 * arb(8 * n_chk + 4))
-    d0_t2c_simp = arb(1) / (384 * arb(n_chk) ** 2)
-    diff_08 = abs(float((d0_t2c_raw - d0_t2c_simp).mid()))
-    flagged_08 = diff_08 > 1e-70
+    h2_norm_chk = flint.fmpq(2, n_chk * (n_chk + 1)) * sum(flint.fmpq(j, 1) for j in range(1, n_chk + 1))
+    d0_var_raw = (arb(2 * n_chk + 1) / (2 * arb(n_chk) ** 2)) / (48 * arb(4 * n_chk + 2))
+    d0_var_simp = arb(1) / (192 * arb(n_chk) ** 2)
+    d0_full_raw = (arb(2 * n_chk + 1) / (2 * arb(n_chk) ** 2)) / (48 * arb(8 * n_chk + 4))
+    d0_full_simp = arb(1) / (384 * arb(n_chk) ** 2)
+    diff_var = abs(float((d0_var_raw - d0_var_simp).mid()))
+    diff_full = abs(float((d0_full_raw - d0_full_simp).mid()))
+    flagged_08 = (h2_norm_chk != 1) or (diff_var > 1e-70) or (diff_full > 1e-70)
     entries.append({
         "id": "AUD-08",
-        "source": "Internal cross-check: Theorem 2C exact cancellation",
-        "claim_checked": "gamma^2/(48*L) with gamma^2=(2n+1)/(2n^2) and L=8n+4 equals 1/(384 n^2)",
-        "computed": f"n=4: diff={diff_08:.3e}, value={arb_rec(d0_t2c_simp, 16)['mid']}",
+        "source": "Internal cross-check: Theorem 2C unit-norm H2 and exact delta_0 cancellations",
+        "claim_checked": "||H2||_op = 1, delta_0^var = gamma^2/(48 L_var) = 1/(192 n^2) (fixed pulses excluded from J_var), delta_0^full = 1/(384 n^2) (all pulses in J_full)",
+        "computed": f"n=4: ||H2||_op={h2_norm_chk}, diff_var={diff_var:.3e}, diff_full={diff_full:.3e}, d0_var={arb_rec(d0_var_simp, 16)['mid']}, d0_full={arb_rec(d0_full_simp, 16)['mid']}",
         "flagged": bool(flagged_08),
-        "flag_reason": "Algebraic cancellation mismatch." if flagged_08 else "",
+        "flag_reason": "Unit-norm or algebraic cancellation mismatch." if flagged_08 else "",
     })
 
     # AUD-09: Theorem 3C band-rank formula vs so(2n) dimension saturation at L = 2n - 1 and odd-even ratio
